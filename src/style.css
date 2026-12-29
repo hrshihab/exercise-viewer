@@ -1,0 +1,253 @@
+/* One rule for colour: the page is grey and ink, only the working muscle is red. (Green: correct form. Blue: look here.) */
+@font-face { font-family: Anek; src: url(/font/anek-latin.woff) format('woff'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+0-24F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2190-22FF }
+@font-face { font-family: Anek; src: url(/font/anek-bangla.woff) format('woff'); font-weight: 100 800; font-stretch: 75% 125%; font-display: swap; unicode-range: U+964-965, U+980-9FF, U+200C-200D, U+25CC }
+
+:root {
+  --ink: #15181b; --soft: #4d555c; --line: #15181b1f; --faint: #15181b0f; --sheet: #f6f7f7; --lit: #fff;
+  --hot: #cf2c19; --bad: #c22716; --good: #0c6f37;
+  --near: #f1f3f4; --far: #c6cbcf; --word: #15181b0d; --count: #15181b1c; /* only a shade: the eye belongs to the body */
+  --side: 392px; --edge: 28px;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  accent-color: var(--ink); caret-color: var(--hot);
+}
+body[data-look=realistic] { --near: #dcdedf; --far: #a7abaf; --soft: #3f464c; --word: #ffffff1f; --count: #ffffff47 }
+
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #15181b40 transparent }
+::selection { background: var(--ink); color: #fff }
+html, body { margin: 0; height: 100%; overflow: hidden }
+body { font: 500 16px/1.45 Anek, system-ui, "Segoe UI", "Nirmala UI", "Noto Sans", sans-serif; color: var(--ink); background: radial-gradient(120% 90% at 50% 38%, var(--near), var(--far)) var(--far); -webkit-font-smoothing: antialiased }
+h2, h3, p { margin: 0 }
+[hidden] { display: none !important }
+button, select, input { font: inherit; color: inherit }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px }
+#icons { position: absolute; width: 0; height: 0 }
+svg use, symbol { overflow: visible }
+button svg, .top svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.solid { fill: currentColor }
+
+/* ---- the stage: the word, the body in front of it, names, then everything that can be pressed */
+#word, canvas, #lines, #labels, #scrim { position: fixed; inset: 0 }
+canvas, #lines, #labels { width: 100%; height: 100% }
+canvas { touch-action: none; cursor: grab }
+canvas:active { cursor: grabbing }
+#lines, #labels, #word, #scrim { pointer-events: none }
+#word { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 74px 0 112px; font-weight: 800; line-height: .77; color: var(--word); white-space: nowrap; user-select: none; transition: opacity .3s, padding .5s var(--out) }
+.giant, #word span { letter-spacing: -.02em }
+html:is([lang=ar], [lang=bn], [lang=hi]) :is(.giant, #word span) { letter-spacing: 0 }
+#word span { display: block; animation: rise .8s var(--out) both; transition: font-size .5s var(--out), font-stretch .5s var(--out) }
+#word span:nth-child(2) { animation-delay: .06s }
+#word span:nth-child(3) { animation-delay: .12s }
+#word span:nth-child(4) { animation-delay: .18s }
+#word[data-v=wrong] { color: #c2271618 }
+#word[data-v=good] { color: #0c6f3718 }
+#word[data-v=count] { line-height: .8; color: var(--count) }
+#word[data-v=count] span { animation-duration: .4s }
+@keyframes rise { from { opacity: 0; transform: translateY(.22em); filter: blur(14px) } }
+body[data-pane=muscles] #word { opacity: .5 }
+
+#lines line { stroke: var(--ink); stroke-width: 1.25 }
+#lines circle { fill: #fff; stroke: var(--hot); stroke-width: 2.5 }
+.lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 16px; font-weight: 650; line-height: 1.15; pointer-events: auto; padding: 6px 11px; border-radius: 10px; text-align: start; background: #fffffff0 }
+.lab:hover { background: #fff }
+.lab small { display: block; font-size: 13px; font-weight: 500; color: var(--soft) }
+.lab.l { text-align: right }
+
+.round { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; transition: background .18s, transform .18s }
+.round:hover { background: var(--line) }
+.round:active, #teach:active { transform: scale(.95) }
+
+header { position: fixed; z-index: 3; inset: 24px var(--edge) auto; display: flex; justify-content: space-between; gap: 12px; pointer-events: none }
+header > * { pointer-events: auto }
+#exercise { display: flex; align-items: center; gap: 12px; min-height: 52px; min-width: 0; padding: 0 22px 0 17px; border-radius: 26px; background: var(--lit); font-size: 18px; font-weight: 650; line-height: 1.15; text-align: start; box-shadow: 0 6px 24px -8px #15181b2e; transition: box-shadow .2s }
+#exercise:hover { box-shadow: 0 10px 34px -8px #15181b57 }
+#end { display: none }
+
+footer { position: fixed; z-index: 3; inset: auto var(--edge) 28px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: none; transition: opacity .25s, padding .5s var(--out) }
+footer > * { pointer-events: auto }
+#tabs { display: flex; justify-self: start; gap: 4px; margin-inline-start: -16px; border-radius: 24px }
+#tabs, #motion, #tune, #end { transition: background .3s }
+body[data-near=on] :is(#tabs, #motion, #tune, #end) { background: var(--lit) }
+body[data-near=on] #tabs { margin-inline-start: 0 }
+body[data-near=on][data-paused=on] #motion { padding-inline-start: 18px }
+#tabs button { min-height: 48px; padding: 0 16px; border-radius: 24px; font-size: 17px; font-weight: 600; transition: background .18s }
+#tabs button:hover { background: var(--line) }
+#tabs [aria-pressed=true], #tabs [aria-pressed=true]:hover { background: var(--ink); color: #fff }
+#teach { grid-column: 2; display: flex; align-items: center; gap: 14px; height: 64px; padding: 0 34px 0 28px; border-radius: 32px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 650; box-shadow: 0 16px 36px -14px #15181ba6; transition: background .18s, transform .18s, box-shadow .18s }
+#teach small { padding: 3px 10px 2px; border-radius: 12px; background: #fff3; font-size: 14px; font-weight: 600 }
+#teach small:empty { display: none }
+#teach:hover { background: #000; box-shadow: 0 20px 44px -12px #15181bbf }
+#motion { grid-column: 3; justify-self: end; display: flex; align-items: center; border-radius: 26px }
+body[data-paused=on] #motion { gap: 10px }
+#time { width: 230px; transition: opacity .25s, width .35s var(--out) }
+body:not([data-paused=on]) #time { width: 0; opacity: 0; pointer-events: none; visibility: hidden }
+
+input[type=range] { appearance: none; background: none; height: 32px; margin: 0; cursor: pointer; --p: 0% }
+input[type=range]::-webkit-slider-runnable-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--ink) var(--p), var(--line) var(--p)) }
+input[type=range]::-moz-range-track { height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--ink) var(--p), var(--line) var(--p)) }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7.5px; border-radius: 50%; background: var(--ink) }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--ink) }
+[dir=rtl] :is(input[type=range], .row, #steps, #motion) { direction: ltr }
+
+/* ---- the panel: one thing at a time, on the side (on a phone: from below) */
+#panel { position: fixed; z-index: 4; inset-block: 0; inset-inline-end: 0; width: var(--side); overflow-y: auto; overscroll-behavior: contain; padding: 34px 32px 40px; background: var(--sheet); box-shadow: 0 0 60px #15181b24; transform: translateX(105%); visibility: hidden; transition: transform .45s var(--out), visibility .45s }
+[dir=rtl] #panel { transform: translateX(-105%) }
+body:not([data-pane=""]) #panel { transform: none; visibility: visible }
+#shut { position: sticky; z-index: 1; float: inline-end; top: -10px; margin: -10px -4px 0 0; background: var(--sheet) }
+#shut:hover { background: #e6e8e9 }
+.pane { display: none }
+body[data-pane=muscles] [data-p=muscles], body[data-pane=faults] [data-p=faults], body[data-pane=guide] [data-p=guide], body[data-pane=options] [data-p=options] { display: block }
+#panel h2 { font-size: 27px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; margin-bottom: 26px; text-wrap: balance }
+#panel h3 { font-size: 16px; font-weight: 650; line-height: 1.3; margin: 19px 0 8px }
+
+.mus { display: block; width: 100%; text-align: start; padding: 14px 0 0; clear: both }
+.mus b { display: block; font-size: 19px; font-weight: 650; line-height: 1.2 }
+.mus span { font-size: 15px; color: var(--soft) }
+.mus i { display: block; height: 5px; margin-top: 11px; border-radius: 3px; background: var(--line); overflow: hidden }
+.mus i::after { content: ""; display: block; height: 100%; width: var(--w); border-radius: 3px; background: var(--hot) }
+.mus:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px }
+.mus[aria-pressed=true] b { color: var(--hot) }
+
+.bad { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 62px; padding: 12px 0; text-align: start; font-size: 19px; font-weight: 600; line-height: 1.25; border-top: 1px solid var(--line) }
+.bad:first-child { border-top: 0 }
+.bad svg { transform: scaleX(-1); color: var(--soft); transition: transform .25s var(--out) }
+.bad:hover svg { transform: translateX(5px) scaleX(-1); color: var(--ink) }
+[dir=rtl] .bad svg, [dir=rtl] .bad:hover svg { transform: none }
+#done { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -6px 0 22px; font-weight: 600; color: var(--soft) }
+#done:hover { color: var(--ink) }
+[dir=rtl] #done svg { transform: scaleX(-1) }
+#fault p { margin-top: 24px; font-size: 18px }
+#fault p b { display: block; font-size: 16px; font-weight: 650 }
+
+.seg { display: flex; padding: 4px; border-radius: 26px; background: var(--line) }
+.seg button { flex: 1; min-height: 44px; padding: 0 12px; border-radius: 22px; font-weight: 600; transition: background .18s }
+.seg button:hover { background: var(--faint) }
+.seg [aria-pressed=true], .seg [aria-pressed=true]:hover { background: var(--ink); color: #fff }
+#form [data-v=wrong][aria-pressed=true] { background: var(--bad) }
+#form [data-v=good][aria-pressed=true] { background: var(--good) }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px }
+.grid button { min-height: 46px; border-radius: 14px; background: var(--line); font-weight: 600; transition: background .18s }
+.grid button:hover { background: #15181b33 }
+.grid [aria-pressed=true] { background: var(--ink); color: #fff }
+select { appearance: none; min-height: 50px; padding: 0 44px 0 18px; border: 0; border-radius: 25px; font-weight: 600; cursor: pointer; background: var(--line) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315181b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 14px center/22px no-repeat }
+[dir=rtl] select { padding: 0 18px 0 44px; background-position: left 14px center }
+select option { color: #15181b; background: #fff }
+#lang { width: 100% }
+#by { margin: 28px 0 0; font-size: 14px; opacity: .72 }
+#by a { color: inherit; text-underline-offset: 3px }
+.check { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin-top: 24px; font-weight: 650; cursor: pointer }
+.check input { appearance: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #15181b4d; cursor: pointer; transition: background .2s }
+.check input::before { content: ""; display: block; width: 24px; height: 24px; margin: 4px; border-radius: 50%; background: #fff; transition: transform .25s var(--out) }
+.check input:checked { background: var(--ink) }
+.check input:checked::before { transform: translateX(22px) }
+[dir=rtl] .check input:checked::before { transform: translateX(-22px) }
+
+#text section + section { margin-top: 26px }
+#text section:first-child h3 { margin-top: 0 }
+#text h3 { margin: 0 0 7px; font-size: 19px }
+#text p { margin: 0 0 9px }
+#text ul, #text ol { margin: 0; padding-inline-start: 22px }
+#text li { margin: 0 0 7px; padding-inline-start: 3px }
+#text li::marker { color: var(--soft); font-weight: 650 }
+.hint { color: var(--soft); font-size: 15px }
+.look { min-height: 46px; margin-top: 6px; padding: 0 20px; border-radius: 23px; background: var(--line); font-weight: 600 }
+.look:hover { background: #15181b33 }
+
+/* ---- the lesson: the words, large; the body moves up to make room */
+#scrim { opacity: 0; background: linear-gradient(transparent 64%, color-mix(in srgb, var(--far) 88%, transparent) 82%, var(--far)); transition: opacity .4s }
+body[data-lesson=on] #scrim { opacity: 1 }
+#lesson { position: fixed; z-index: 3; inset: auto 0 0; padding: 0 24px 26px; text-align: center }
+#said { display: flex; align-items: flex-end; justify-content: center; max-width: 25em; min-height: 2.5em; margin: 0 auto; font-size: 31px; font-weight: 650; line-height: 1.22; letter-spacing: -.008em; text-wrap: balance }
+/* Wrong / Correct: at the top on a wide screen, over the sentence on a phone, never on the body. */
+#mark { position: fixed; top: 30px; left: 50%; transform: translateX(-50%); padding: 8px 24px 7px; border-radius: 24px; font-size: 20px; font-weight: 650; color: #fff }
+#mark[data-v=wrong] { background: var(--bad) }
+#mark[data-v=good] { background: var(--good) }
+#steps { display: flex; gap: 4px; max-width: 620px; margin: 18px auto 6px }
+#steps button { flex: 1 1 0; min-width: 3px; height: 24px; background: linear-gradient(#15181b33, #15181b33) center/100% 5px no-repeat; border-radius: 3px }
+#steps .past { background-image: linear-gradient(#15181b80, #15181b80) }
+#steps .now { background-image: linear-gradient(var(--ink), var(--ink)) }
+#steps button:hover { background-size: 100% 11px }
+.row { display: flex; justify-content: center; align-items: center; gap: 8px }
+.row::after { content: ""; width: 52px }
+#hold { width: 64px; height: 64px; background: var(--ink); color: #fff }
+#hold:hover { background: #000 }
+body[data-lesson=on] footer { opacity: 0; visibility: hidden }
+body[data-lesson=on] #end { display: grid }
+body[data-lesson=on] header { justify-content: flex-start }
+body[data-lesson=on] #tune { margin-inline-start: auto }
+
+#msg { position: fixed; z-index: 3; left: 50%; bottom: 116px; transform: translateX(-50%); padding: 8px 18px; border-radius: 20px; background: var(--lit); font-weight: 600 }
+#msg:empty { display: none }
+
+/* ---- choosing an exercise */
+dialog { width: min(1120px, calc(100vw - 56px)); height: calc(100dvh - 56px); max-width: none; max-height: none; margin: auto; padding: 0; border: 0; border-radius: 28px; color: var(--ink); background: var(--sheet); box-shadow: 0 40px 120px -20px #15181b80 }
+dialog[open] { display: flex; flex-direction: column; animation: open .45s var(--out) }
+dialog::backdrop { background: #15181b66 }
+@keyframes open { from { transform: translateY(28px); opacity: 0 } }
+.top { display: flex; align-items: center; gap: 14px; padding: 20px 20px 0 30px }
+#find { flex: 1; min-width: 0; height: 60px; border: 0; outline: 0; background: none; font-size: 29px; font-weight: 650; letter-spacing: -.01em }
+#find::placeholder { color: #6a7279; opacity: 1 }
+#find::-webkit-search-cancel-button { display: none }
+.sift { display: flex; align-items: center; gap: 10px; padding: 14px 30px 18px; border-bottom: 1px solid var(--line) }
+.sift select { min-height: 44px; border-radius: 22px }
+#count { margin-inline-start: auto; color: var(--soft) }
+#rows { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 8px 22px 30px; display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 6px; align-content: start }
+#rows h3 { grid-column: 1 / -1; margin: 24px 10px 6px; font-size: 21px; font-weight: 700 }
+#rows button { display: flex; flex-direction: column; text-align: start; padding: 10px 12px 13px; border-radius: 18px; font-size: 17px; font-weight: 650; line-height: 1.2; transition: background .15s; content-visibility: auto; contain-intrinsic-size: auto 200px }
+#rows button:hover { background: var(--line) }
+#rows img { width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 6px; transition: transform .35s var(--out) }
+#rows button:hover img { transform: scale(1.05) }
+#rows small { font-size: 14px; font-weight: 500; line-height: 1.3; margin-top: 4px; color: var(--soft) }
+#rows [aria-current], #rows [aria-current]:hover { background: #15181b24 }
+
+html[lang=bn] body, html[lang=hi] body { line-height: 1.6 }
+html[lang=bn] #said, html[lang=hi] #said, html[lang=ar] #said { line-height: 1.4; letter-spacing: 0 }
+html[lang=ar] { font-size: 104% }
+
+@media (min-width: 761px) {
+  body:not([data-pane=""], [data-lesson=on]) footer { padding-inline-end: var(--side) }
+  body:not([data-pane=""], [data-lesson=on]) #word { padding-inline-end: var(--side) }
+  body:not([data-pane=""]) #tune { visibility: hidden }
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  body:not([data-pane=""], [data-lesson=on]) #motion { display: none }
+  body:not([data-pane=""], [data-lesson=on]) footer { grid-template-columns: auto auto; justify-content: space-between }
+}
+@media (max-width: 760px) {
+  :root { --edge: 14px }
+  header { top: max(12px, env(safe-area-inset-top)) }
+  #exercise { font-size: 17px; padding: 6px 18px 6px 14px; gap: 9px }
+  #current { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+  #tune { background: var(--lit) }
+  #word { padding: 74px 0 190px }
+  body:not([data-pane=""]) #word { padding-bottom: 50dvh }
+  footer { bottom: max(16px, env(safe-area-inset-bottom)); grid-template-columns: 1fr auto; row-gap: 8px }
+  #tabs { margin-inline-start: -10px; gap: 0 }
+  #tabs button { padding: 0 11px }
+  #teach { grid-column: 1 / -1; grid-row: 3; justify-content: center }
+  #motion { grid-column: 2 }
+  body[data-near=on][data-paused=on] #motion { padding: 0 }
+  #time { position: absolute; inset: auto 6px 100%; width: auto }
+  body:not([data-pane=""]) footer { opacity: 0; visibility: hidden }
+  #panel { inset: auto 0 0; width: auto; height: 50dvh; padding: 26px 22px 34px; border-radius: 26px 26px 0 0; transform: translateY(105%); box-shadow: 0 -20px 60px -10px #15181b33 }
+  [dir=rtl] #panel { transform: translateY(105%) }
+  #panel h2 { font-size: 24px; margin-bottom: 16px }
+  #shut { top: -14px; margin: -8px -6px 0 0 }
+  .mus { padding-top: 11px }
+  .bad { min-height: 56px; font-size: 18px }
+  .lab { font-size: 14px; padding: 3px 6px }
+  .lab small { display: none }
+  #lesson { padding: 0 14px max(14px, env(safe-area-inset-bottom)) }
+  #said { font-size: 23px; min-height: 3.7em }
+  #mark { position: static; display: inline-block; transform: none; margin-bottom: 6px; padding: 4px 16px 3px; font-size: 16px }
+  #steps { gap: 3px; margin: 10px auto 2px }
+  dialog { width: 100vw; height: 100dvh; margin: 0; border-radius: 0 }
+  .top { padding: 10px 10px 0 18px }
+  #find { font-size: 23px }
+  .sift { flex-wrap: wrap; padding: 8px 14px 12px }
+  .sift select { flex: 1; min-width: 0 }
+  #count { flex-basis: 100%; margin: 0 6px }
+  #rows { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 10px 24px }
+}
+@media (max-height: 620px) and (min-width: 761px) { #said { font-size: 24px; min-height: 1.3em } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important } }

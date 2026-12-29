@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dfe2e4">
+<title>Exercise viewer</title>
+<meta name="description" content="Strength, cardio and mobility exercises in 3D. Turn the body, see the working muscles, compare right and wrong form.">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-look="anatomy" data-pane="">
+<svg id="icons" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-options" viewBox="0 0 24 24"><path d="M4 8h8m6 0h2M4 16h2m6 0h8"/><circle cx="15" cy="8" r="2.6"/><circle cx="9" cy="16" r="2.6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="solid" d="M8 5.2v13.6L19 12z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13m7-13v13" stroke-width="3"/></symbol>
+  <symbol id="i-before" viewBox="0 0 24 24"><path d="M6 5.5v13"/><path class="solid" d="M18 5.8v12.4L9 12z"/></symbol>
+  <symbol id="i-after" viewBox="0 0 24 24"><path d="M18 5.5v13"/><path class="solid" d="M6 5.8v12.4L15 12z"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 5v5h5"/><path d="M5.6 10A7.3 7.3 0 1 1 5 14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-14v10m4-7v4"/></symbol>
+</svg>
+
+<div id="word" aria-hidden="true"></div>
+<canvas id="stage" aria-label="3D exercise. Drag to turn, scroll or pinch to zoom."></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="labels"></div>
+<div id="scrim" aria-hidden="true"></div>
+
+<header>
+  <button id="exercise" aria-haspopup="dialog"><svg><use href="#i-search"/></svg><span id="current">Exercise</span></button>
+  <button id="tune" class="round" aria-controls="panel" aria-expanded="false" aria-label="Options"><svg><use href="#i-options"/></svg></button>
+  <button id="end" class="round" aria-label="End the lesson"><svg><use href="#i-close"/></svg></button>
+</header>
+
+<footer>
+  <nav id="tabs" aria-label="About this exercise"><button data-v="muscles">Muscles</button><button data-v="faults">Mistakes</button><button data-v="guide">Guide</button></nav>
+  <button id="teach" hidden><svg><use href="#i-voice"/></svg><span id="learn">Teach me</span><small id="voice"></small></button>
+  <div id="motion"><input type="range" id="time" min="0" step="1" value="0" aria-label="Frame"><button id="play" class="round" aria-label="Pause"><svg><use href="#i-pause"/></svg></button></div>
+</footer>
+
+<section id="panel" inert>
+  <button id="shut" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+  <div class="pane" data-p="muscles"><h2>Working muscles</h2><div id="muscles"></div></div>
+  <div class="pane" data-p="faults">
+    <div id="every"><h2>Common mistakes</h2><div id="faults"></div></div>
+    <section id="fault" hidden aria-live="polite">
+      <button id="done"><svg><use href="#i-back"/></svg><span>All mistakes</span></button>
+      <h2 id="what"></h2>
+      <div class="seg" id="form" role="group" aria-label="Form"><button data-v="wrong">Wrong</button><button data-v="good">Correct</button></div>
+      <p><b>Do this instead:</b> <span id="fix"></span></p>
+    </section>
+  </div>
+  <div class="pane" data-p="guide"><h2>Guide</h2><div id="text"></div></div>
+  <div class="pane" data-p="options">
+    <h2>Options</h2>
+    <h3>Body</h3><div class="seg" id="sex" role="group" aria-label="Body"><button data-v="male">Man</button><button data-v="female">Woman</button></div>
+    <h3>Look</h3><div class="seg" id="look" role="group" aria-label="Look"><button data-v="anatomy">Anatomy</button><button data-v="realistic">Realistic</button></div>
+    <h3>Camera</h3><div class="grid" id="views" role="group" aria-label="Camera"><button data-v="front">Front</button><button data-v="back">Back</button><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button id="hands" aria-pressed="false" hidden>Hands</button><button data-v="reset">Reset</button></div>
+    <h3>Speed</h3><div class="seg" id="speed" role="group" aria-label="Speed"><button data-v="0.25">¼×</button><button data-v="0.5">½×</button><button data-v="1">1×</button></div>
+    <h3>Language</h3><select id="lang" aria-label="Language"></select>
+    <h3>Picture quality</h3><div class="seg" id="quality" role="group" aria-label="Picture quality"><button data-v="4k">4K</button><button data-v="auto">Auto</button></div>
+    <label class="check"><span>Show muscle names</span><input type="checkbox" role="switch" id="names"></label>
+    <p id="by"><span>Made by</span> <bdi>HR Shihab</bdi> · <a href="THIRD-PARTY.txt" target="_blank">Credits and licences</a></p>
+  </div>
+</section>
+
+<section id="lesson" hidden aria-label="Lesson">
+  <span id="mark" hidden></span>
+  <p id="said" dir="auto" aria-live="off"></p>
+  <div id="steps"></div>
+  <div class="row"><button id="again" class="round" aria-label="Say again"><svg><use href="#i-again"/></svg></button><button id="before" class="round" aria-label="Previous"><svg><use href="#i-before"/></svg></button><button id="hold" class="round" aria-label="Pause"><svg><use href="#i-pause"/></svg></button><button id="after" class="round" aria-label="Next"><svg><use href="#i-after"/></svg></button></div>
+</section>
+
+<dialog id="picker" aria-label="Choose an exercise">
+  <div class="top"><svg><use href="#i-search"/></svg><input id="find" type="search" placeholder="Search exercises" aria-label="Search exercises" autocomplete="off"><button id="close" class="round" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div class="sift"><select id="kind" aria-label="Type"><option value="">All types</option></select><select id="works" aria-label="Main muscle"><option value="">All muscles</option></select><p id="count" role="status"></p></div>
+  <div id="rows"></div>
+</dialog>
+
+<p id="msg" role="status">Loading…</p>
+<script>
+// Without WebGL 2 or without the data the page would say "Loading…" for ever.
+for (const t of ['error', 'unhandledrejection']) addEventListener(t, () => { const m = document.getElementById('msg'); if (m.textContent.startsWith('Loading')) m.textContent = 'The viewer could not start. Check your connection, and use a current browser with WebGL 2.' })
+</script>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

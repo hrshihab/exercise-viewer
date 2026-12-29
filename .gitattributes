@@ -1,0 +1,7 @@
+# These are data, not text: keep every byte
+*.bin binary
+*.woff binary
+*.jpg binary
+*.png binary
+*.webp binary
+* text=auto

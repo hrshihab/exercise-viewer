@@ -1,0 +1,17 @@
+name: Wrong movement or wrong text
+description: A movement, a mistake, a muscle or a guide is not right
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Address of the page
+      description: It holds the exercise, the body and the look, for example ?e=barbell-squat&body=female&look=anatomy
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and how should it be?
+      description: If you can, name a source, or say if you are a trainer or physiotherapist.
+    validations:
+      required: true
